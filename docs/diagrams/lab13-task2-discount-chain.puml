@@ -1,0 +1,78 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+class TicketOrder {
+  - clientName : String
+  - initialPrice : double
+  - finalPrice : double
+  - promoCode : String
+  - isStudent : boolean
+  - isBirthday : boolean
+  - isLoyalClient : boolean
+  - isSenior : boolean
+  - appliedDiscounts : List<String>
+  + TicketOrder(clientName : String, initialPrice : double, promoCode : String, isStudent : boolean, isBirthday : boolean, isLoyalClient : boolean, isSenior : boolean)
+  + applyPercentDiscount(discountName : String, percent : double) : void
+  + getClientName() : String
+  + getInitialPrice() : double
+  + getFinalPrice() : double
+  + getPromoCode() : String
+  + isStudent() : boolean
+  + isBirthday() : boolean
+  + isLoyalClient() : boolean
+  + isSenior() : boolean
+  + getAppliedDiscounts() : List<String>
+}
+
+abstract class DiscountHandler <<Handler>> {
+  # nextHandler : DiscountHandler
+  + setNext(nextHandler : DiscountHandler) : DiscountHandler
+  + {abstract} handle(order : TicketOrder) : void
+  # passToNext(order : TicketOrder) : void
+}
+
+class PromoCodeDiscountHandler <<ConcreteHandler>> {
+  - {static} VALID_PROMO : String = "KADR20"
+  - {static} DISCOUNT_PERCENT : double = 20.0
+  + handle(order : TicketOrder) : void
+}
+
+class StudentDiscountHandler <<ConcreteHandler>> {
+  - {static} DISCOUNT_PERCENT : double = 15.0
+  + handle(order : TicketOrder) : void
+}
+
+class BirthdayDiscountHandler <<ConcreteHandler>> {
+  - {static} DISCOUNT_PERCENT : double = 10.0
+  + handle(order : TicketOrder) : void
+}
+
+class LoyaltyDiscountHandler <<ConcreteHandler>> {
+  - {static} DISCOUNT_PERCENT : double = 5.0
+  + handle(order : TicketOrder) : void
+}
+
+class SeniorDiscountHandler <<ConcreteHandler>> {
+  - {static} DISCOUNT_PERCENT : double = 12.0
+  + handle(order : TicketOrder) : void
+}
+
+class Task2 <<Client>> {
+  + {static} main(args : String[]) : void
+  + {static} run() : void
+  - {static} printOrderSummary(order : TicketOrder) : void
+}
+
+DiscountHandler o--> "0..1" DiscountHandler : #nextHandler
+
+DiscountHandler <|-- PromoCodeDiscountHandler
+DiscountHandler <|-- StudentDiscountHandler
+DiscountHandler <|-- BirthdayDiscountHandler
+DiscountHandler <|-- LoyaltyDiscountHandler
+DiscountHandler <|-- SeniorDiscountHandler
+
+DiscountHandler ..> TicketOrder : handles
+Task2 ..> DiscountHandler : builds & invokes
+Task2 ..> TicketOrder : creates
+@enduml
