@@ -1,0 +1,49 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+interface TicketPriceStrategy <<Strategy>> {
+  + calculate(basePrice : BigDecimal, occupancy : double) : BigDecimal
+  + getName() : String
+}
+
+class StandardPriceStrategy <<ConcreteStrategy>> {
+  + calculate(basePrice : BigDecimal, occupancy : double) : BigDecimal
+  + getName() : String
+}
+
+class DynamicPriceStrategy <<ConcreteStrategy>> {
+  + calculate(basePrice : BigDecimal, occupancy : double) : BigDecimal
+  + getName() : String
+}
+
+class CorporatePriceStrategy <<ConcreteStrategy>> {
+  + calculate(basePrice : BigDecimal, occupancy : double) : BigDecimal
+  + getName() : String
+}
+
+class PremierePriceStrategy <<ConcreteStrategy>> {
+  + calculate(basePrice : BigDecimal, occupancy : double) : BigDecimal
+  + getName() : String
+}
+
+class TicketScreening <<Context>> {
+  - priceStrategy : TicketPriceStrategy
+  - occupancy : double
+  + setPriceStrategy(priceStrategy : TicketPriceStrategy) : void
+  + calculateTicketPrice(basePrice : BigDecimal) : BigDecimal
+  + getPriceStrategyName() : String
+}
+
+class Task1 <<Client>> {
+  + {static} run() : void
+}
+
+TicketPriceStrategy <|.. StandardPriceStrategy
+TicketPriceStrategy <|.. DynamicPriceStrategy
+TicketPriceStrategy <|.. CorporatePriceStrategy
+TicketPriceStrategy <|.. PremierePriceStrategy
+TicketScreening o--> "1" TicketPriceStrategy : strategy
+Task1 ..> TicketScreening : creates
+Task1 ..> TicketPriceStrategy : creates
+@enduml

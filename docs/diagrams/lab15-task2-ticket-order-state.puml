@@ -1,0 +1,59 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+interface OrderState <<State>> {
+  + getName() : String
+  + changeSeats(order : TicketOrder, seats : int) : String
+  + refund(order : TicketOrder) : String
+  + enterHall(order : TicketOrder) : String
+  + reserve(order : TicketOrder) : String
+  + pay(order : TicketOrder) : String
+  + expireReservation(order : TicketOrder) : String
+  + cancel(order : TicketOrder) : String
+}
+
+class TicketOrder <<Context>> {
+  - state : OrderState
+  - seats : int
+  - screeningStarted : boolean
+  - reservationExpired : boolean
+  + setState(state : OrderState) : void
+  + changeSeats(seats : int) : String
+  + refund() : String
+  + enterHall() : String
+  + reserve() : String
+  + pay() : String
+  + expireReservation() : String
+  + cancel() : String
+}
+
+class CartState <<ConcreteState>>
+class ReservedState <<ConcreteState>> {
+  - reservedAtMillis : long
+  - checkExpiration(order : TicketOrder) : void
+}
+class PaidState <<ConcreteState>>
+class UsedState <<ConcreteState>>
+class CancelledState <<ConcreteState>>
+
+class Task2 <<Client>> {
+  + {static} run() : void
+}
+
+OrderState <|.. CartState
+OrderState <|.. ReservedState
+OrderState <|.. PaidState
+OrderState <|.. UsedState
+OrderState <|.. CancelledState
+TicketOrder o--> "1" OrderState : state
+
+CartState ..> ReservedState : reserve
+CartState ..> CancelledState : cancel / expire
+ReservedState ..> PaidState : pay
+ReservedState ..> CancelledState : expire / cancel
+PaidState ..> UsedState : enterHall
+PaidState ..> CancelledState : refund / cancel
+
+Task2 ..> TicketOrder : creates
+@enduml
