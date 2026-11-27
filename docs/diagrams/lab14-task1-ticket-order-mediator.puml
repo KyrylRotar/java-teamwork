@@ -1,0 +1,89 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+interface OrderMediator <<Mediator>> {
+  + elementChanged(element : OrderFormElement) : void
+}
+
+abstract class OrderFormElement <<Colleague>> {
+  # mediator : OrderMediator
+  # name : String
+  + getName() : String
+  + setMediator(mediator : OrderMediator) : void
+  # notifyChanged() : void
+}
+
+class TicketOrderMediator <<ConcreteMediator>> {
+  - screeningSelector : ScreeningSelector
+  - seatSelection : SeatSelection
+  - glassesSwitch : GlassesSwitch
+  - paymentButton : PaymentButton
+  - promoCodeField : PromoCodeField
+  + register(...) : void
+  + elementChanged(element : OrderFormElement) : void
+  - updateForm() : void
+}
+
+class ScreeningSelector <<ConcreteColleague>> {
+  - format : ScreeningFormat
+  + getFormat() : ScreeningFormat
+  + select(format : ScreeningFormat) : void
+}
+
+class SeatSelection <<ConcreteColleague>> {
+  - ticketCount : int
+  + getTicketCount() : int
+  + selectSeats(ticketCount : int) : void
+  + reset() : void
+}
+
+class GlassesSwitch <<ConcreteColleague>> {
+  - visible : boolean
+  - selected : boolean
+  + isVisible() : boolean
+  + isSelected() : boolean
+  + setVisible(visible : boolean) : void
+  + toggle(selected : boolean) : void
+}
+
+class PaymentButton <<ConcreteColleague>> {
+  - enabled : boolean
+  + isEnabled() : boolean
+  + setEnabled(enabled : boolean) : void
+  + press() : void
+}
+
+class PromoCodeField <<ConcreteColleague>> {
+  - code : String
+  + getCode() : String
+  + setCode(code : String) : void
+}
+
+enum ScreeningFormat {
+  TWO_D
+  THREE_D
+  + getLabel() : String
+}
+
+class Task1 <<Client>> {
+  + {static} run() : void
+}
+
+OrderMediator <|.. TicketOrderMediator
+OrderFormElement <|-- ScreeningSelector
+OrderFormElement <|-- SeatSelection
+OrderFormElement <|-- GlassesSwitch
+OrderFormElement <|-- PaymentButton
+OrderFormElement <|-- PromoCodeField
+
+OrderFormElement o--> "1" OrderMediator : mediator
+TicketOrderMediator o--> "1" ScreeningSelector
+TicketOrderMediator o--> "1" SeatSelection
+TicketOrderMediator o--> "1" GlassesSwitch
+TicketOrderMediator o--> "1" PaymentButton
+TicketOrderMediator o--> "1" PromoCodeField
+ScreeningSelector --> ScreeningFormat
+Task1 ..> TicketOrderMediator : creates
+Task1 ..> OrderFormElement : creates
+@enduml
