@@ -1,0 +1,67 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+enum SessionEventType {
+  PREMIERE_SALES_OPENED
+  SESSION_RESCHEDULED
+  SESSION_CANCELLED
+  - description : String
+  - SessionEventType(description : String)
+  + getDescription() : String
+}
+
+interface SessionObserver <<Observer>> {
+  + getObserverName() : String
+  + update(movieTitle : String, sessionTime : String, eventType : SessionEventType, details : String) : void
+}
+
+class MovieScheduleSession <<Subject>> {
+  - movieTitle : String
+  - sessionTime : String
+  - observers : List<SessionObserver>
+  + MovieScheduleSession(movieTitle : String, sessionTime : String)
+  + subscribe(observer : SessionObserver) : void
+  + unsubscribe(observer : SessionObserver) : void
+  + openPremiereSales() : void
+  + reschedule(newTime : String) : void
+  + cancel(reason : String) : void
+  - notifyObservers(eventType : SessionEventType, details : String) : void
+}
+
+class WebsiteObserver <<ConcreteObserver>> {
+  + getObserverName() : String
+  + update(movieTitle : String, sessionTime : String, eventType : SessionEventType, details : String) : void
+}
+
+class MobileAppObserver <<ConcreteObserver>> {
+  + getObserverName() : String
+  + update(movieTitle : String, sessionTime : String, eventType : SessionEventType, details : String) : void
+}
+
+class ViewerObserver <<ConcreteObserver>> {
+  - viewerName : String
+  - hasTicket : boolean
+  - waitingForPremiere : boolean
+  + ViewerObserver(viewerName : String, hasTicket : boolean, waitingForPremiere : boolean)
+  + buyTicket() : void
+  + getObserverName() : String
+  + update(movieTitle : String, sessionTime : String, eventType : SessionEventType, details : String) : void
+}
+
+class Task2 <<Client>> {
+  + {static} main(args : String[]) : void
+  + {static} run() : void
+}
+
+MovieScheduleSession o--> "0..*" SessionObserver : -observers
+
+SessionObserver <|.. WebsiteObserver
+SessionObserver <|.. MobileAppObserver
+SessionObserver <|.. ViewerObserver
+
+MovieScheduleSession ..> SessionEventType : uses
+SessionObserver ..> SessionEventType : uses
+Task2 ..> MovieScheduleSession : configures & triggers
+Task2 ..> SessionObserver : creates & subscribes
+@enduml
