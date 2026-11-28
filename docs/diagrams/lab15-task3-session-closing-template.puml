@@ -1,0 +1,48 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+abstract class SessionClosingProcess <<AbstractClass>> {
+  # hallName : String
+  # movieTitle : String
+  + SessionClosingProcess(hallName : String, movieTitle : String)
+  + closeSession() : void
+  # {abstract} getSessionType() : String
+  - turnOnLights() : void
+  - letViewersOut() : void
+  - inspectHall() : void
+  # performSpecialService() : void
+  - cleanHall() : void
+  - prepareForNextSession() : void
+  - generateReport() : void
+}
+
+class TwoDSessionClosing <<ConcreteClass>> {
+  + TwoDSessionClosing(hallName : String, movieTitle : String)
+  # getSessionType() : String
+}
+
+class ThreeDSessionClosing <<ConcreteClass>> {
+  - glassesIssued : int
+  + ThreeDSessionClosing(hallName : String, movieTitle : String, glassesIssued : int)
+  # getSessionType() : String
+  # performSpecialService() : void
+}
+
+class VipSessionClosing <<ConcreteClass>> {
+  + VipSessionClosing(hallName : String, movieTitle : String)
+  # getSessionType() : String
+  # performSpecialService() : void
+}
+
+class Task3 <<Client>> {
+  + {static} main(args : String[]) : void
+  + {static} run() : void
+}
+
+SessionClosingProcess <|-- TwoDSessionClosing
+SessionClosingProcess <|-- ThreeDSessionClosing
+SessionClosingProcess <|-- VipSessionClosing
+
+Task3 ..> SessionClosingProcess : creates & invokes
+@enduml
