@@ -1,0 +1,131 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+interface OrderItem <<Element>> {
+  + getName() : String
+  + getPrice() : double
+  + accept(visitor : OrderItemVisitor) : void
+}
+
+interface OrderItemVisitor <<Visitor>> {
+  + visitTicket(ticket : TicketItem) : void
+  + visitDrink(drink : DrinkItem) : void
+  + visitPopcorn(popcorn : PopcornItem) : void
+  + visitGlasses3D(glasses : Glasses3DItem) : void
+  + visitGiftCertificate(certificate : GiftCertificateItem) : void
+}
+
+class TicketItem <<ConcreteElement>> {
+  - movieTitle : String
+  - seatInfo : String
+  - price : double
+  + TicketItem(movieTitle : String, seatInfo : String, price : double)
+  + getName() : String
+  + getPrice() : double
+  + accept(visitor : OrderItemVisitor) : void
+}
+
+class DrinkItem <<ConcreteElement>> {
+  - drinkName : String
+  - volumeMl : int
+  - price : double
+  + DrinkItem(drinkName : String, volumeMl : int, price : double)
+  + getName() : String
+  + getPrice() : double
+  + accept(visitor : OrderItemVisitor) : void
+}
+
+class PopcornItem <<ConcreteElement>> {
+  - flavor : String
+  - size : String
+  - price : double
+  + PopcornItem(flavor : String, size : String, price : double)
+  + getName() : String
+  + getPrice() : double
+  + accept(visitor : OrderItemVisitor) : void
+}
+
+class Glasses3DItem <<ConcreteElement>> {
+  - model : String
+  - price : double
+  + Glasses3DItem(model : String, price : double)
+  + getName() : String
+  + getPrice() : double
+  + accept(visitor : OrderItemVisitor) : void
+}
+
+class GiftCertificateItem <<ConcreteElement>> {
+  - code : String
+  - nominalValue : double
+  + GiftCertificateItem(code : String, nominalValue : double)
+  + getName() : String
+  + getPrice() : double
+  + accept(visitor : OrderItemVisitor) : void
+}
+
+class CustomerOrder <<ObjectStructure>> {
+  - orderId : String
+  - items : List<OrderItem>
+  + CustomerOrder(orderId : String)
+  + addItem(item : OrderItem) : void
+  + getOrderId() : String
+  + getItems() : List<OrderItem>
+  + getRawTotal() : double
+  + processWithVisitor(visitor : OrderItemVisitor) : void
+}
+
+class VatCalculationVisitor <<ConcreteVisitor>> {
+  - totalVat : double
+  + visitTicket(ticket : TicketItem) : void
+  + visitDrink(drink : DrinkItem) : void
+  + visitPopcorn(popcorn : PopcornItem) : void
+  + visitGlasses3D(glasses : Glasses3DItem) : void
+  + visitGiftCertificate(certificate : GiftCertificateItem) : void
+  + getTotalVat() : double
+  - round(value : double) : double
+}
+
+class BonusCalculationVisitor <<ConcreteVisitor>> {
+  - totalBonuses : int
+  + visitTicket(ticket : TicketItem) : void
+  + visitDrink(drink : DrinkItem) : void
+  + visitPopcorn(popcorn : PopcornItem) : void
+  + visitGlasses3D(glasses : Glasses3DItem) : void
+  + visitGiftCertificate(certificate : GiftCertificateItem) : void
+  + getTotalBonuses() : int
+}
+
+class FiscalReceiptVisitor <<ConcreteVisitor>> {
+  - receiptLines : List<String>
+  - totalSum : double
+  + visitTicket(ticket : TicketItem) : void
+  + visitDrink(drink : DrinkItem) : void
+  + visitPopcorn(popcorn : PopcornItem) : void
+  + visitGlasses3D(glasses : Glasses3DItem) : void
+  + visitGiftCertificate(certificate : GiftCertificateItem) : void
+  - addLine(category : String, name : String, price : double, taxCode : String) : void
+  + printReceiptFooter(orderId : String) : void
+}
+
+class Task2 <<Client>> {
+  + {static} main(args : String[]) : void
+  + {static} run() : void
+}
+
+CustomerOrder o--> "0..*" OrderItem : -items
+
+OrderItem <|.. TicketItem
+OrderItem <|.. DrinkItem
+OrderItem <|.. PopcornItem
+OrderItem <|.. Glasses3DItem
+OrderItem <|.. GiftCertificateItem
+
+OrderItemVisitor <|.. VatCalculationVisitor
+OrderItemVisitor <|.. BonusCalculationVisitor
+OrderItemVisitor <|.. FiscalReceiptVisitor
+
+OrderItem ..> OrderItemVisitor : accepts
+Task2 ..> CustomerOrder : builds & processes
+Task2 ..> OrderItemVisitor : creates
+@enduml
