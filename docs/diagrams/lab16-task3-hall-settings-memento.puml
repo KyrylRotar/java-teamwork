@@ -1,0 +1,51 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+class HallSettings <<Originator>> {
+  - volume : int
+  - equalizer : int
+  - brightness : int
+  - contrast : int
+  + HallSettings(volume : int, equalizer : int, brightness : int, contrast : int)
+  + setVolume(volume : int) : void
+  + setEqualizer(equalizer : int) : void
+  + setBrightness(brightness : int) : void
+  + setContrast(contrast : int) : void
+  + save(name : String) : HallSettingsMemento
+  + restore(memento : HallSettingsMemento) : void
+  + describe() : String
+  - clamp(value : int) : int
+}
+
+class HallSettingsMemento <<Memento>> {
+  - name : String
+  - volume : int
+  - equalizer : int
+  - brightness : int
+  - contrast : int
+  + getName() : String
+  ~ getVolume() : int
+  ~ getEqualizer() : int
+  ~ getBrightness() : int
+  ~ getContrast() : int
+}
+
+class SettingsCaretaker <<Caretaker>> {
+  - history : Map<String, HallSettingsMemento>
+  + save(name : String, originator : HallSettings) : void
+  + restore(name : String, originator : HallSettings) : void
+  + getNames() : Set<String>
+  + logNames() : void
+}
+
+class Task3 <<Client>> {
+  + {static} main(args : String[]) : void
+  + {static} run() : void
+}
+
+SettingsCaretaker o--> "0..*" HallSettingsMemento : -history
+HallSettings ..> HallSettingsMemento : creates / restores
+Task3 ..> HallSettings : configures
+Task3 ..> SettingsCaretaker : manages
+@enduml
