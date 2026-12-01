@@ -1,0 +1,77 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+class MovieSession {
+  - hallName : String
+  - date : LocalDate
+  - time : LocalTime
+  - movieTitle : String
+  - availableSeats : int
+  + MovieSession(hallName : String, date : LocalDate, time : LocalTime, movieTitle : String, availableSeats : int)
+  + getHallName() : String
+  + getDate() : LocalDate
+  + getTime() : LocalTime
+  + getMovieTitle() : String
+  + getAvailableSeats() : int
+  + toString() : String
+}
+
+interface SessionIterator <<Iterator>> {
+  + hasNext() : boolean
+  + next() : MovieSession
+}
+
+class CinemaSchedule <<Aggregate>> {
+  - mainHallsSchedule : Map<String, Map<LocalDate, List<MovieSession>>>
+  - fifthHallSpecialSchedule : List<MovieSession>
+  + addSession(session : MovieSession) : void
+  ~ extractAllSessions() : List<MovieSession>
+  + createChronologicalDayIterator(targetDate : LocalDate) : SessionIterator
+  + createMovieFilterIterator(movieTitle : String) : SessionIterator
+  + createAvailableSeatsIterator() : SessionIterator
+}
+
+class ChronologicalSessionIterator <<ConcreteIterator>> {
+  - sortedSessions : List<MovieSession>
+  - position : int
+  + ChronologicalSessionIterator(allSessions : List<MovieSession>, targetDate : LocalDate)
+  + hasNext() : boolean
+  + next() : MovieSession
+}
+
+class MovieFilterSessionIterator <<ConcreteIterator>> {
+  - filteredSessions : List<MovieSession>
+  - position : int
+  + MovieFilterSessionIterator(allSessions : List<MovieSession>, movieTitle : String)
+  + hasNext() : boolean
+  + next() : MovieSession
+}
+
+class AvailableSeatsSessionIterator <<ConcreteIterator>> {
+  - availableSessions : List<MovieSession>
+  - position : int
+  + AvailableSeatsSessionIterator(allSessions : List<MovieSession>)
+  + hasNext() : boolean
+  + next() : MovieSession
+}
+
+class Task1 <<Client>> {
+  + {static} main(args : String[]) : void
+  + {static} run() : void
+}
+
+CinemaSchedule o--> "0..*" MovieSession : stores
+
+SessionIterator <|.. ChronologicalSessionIterator
+SessionIterator <|.. MovieFilterSessionIterator
+SessionIterator <|.. AvailableSeatsSessionIterator
+
+CinemaSchedule ..> ChronologicalSessionIterator : creates
+CinemaSchedule ..> MovieFilterSessionIterator : creates
+CinemaSchedule ..> AvailableSeatsSessionIterator : creates
+
+SessionIterator ..> MovieSession : returns
+Task1 ..> CinemaSchedule : populates & queries
+Task1 ..> SessionIterator : traverses
+@enduml
